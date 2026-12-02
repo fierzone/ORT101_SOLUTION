@@ -39,7 +39,7 @@ export async function listTasks(filters: TaskFilters = {}) {
   if (filters.q) {
     const needle = filters.q.toLowerCase();
     return tasks.filter(
-      (t) =>
+      (t: { title: string; description: string }) =>
         t.title.toLowerCase().includes(needle) ||
         t.description.toLowerCase().includes(needle)
     );
