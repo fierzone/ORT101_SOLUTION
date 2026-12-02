@@ -1,0 +1,62 @@
+import { prisma } from "../lib/prisma";
+
+export type TaskStatus = "todo" | "in_progress" | "done";
+export type TaskPriority = "low" | "medium" | "high";
+
+export interface CreateTaskInput {
+  title: string;
+  description?: string;
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  assignee?: string;
+}
+
+export interface UpdateTaskInput {
+  title?: string;
+  description?: string;
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  assignee?: string;
+}
+
+export async function listTasks() {
+  return prisma.task.findMany({
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function getTaskById(id: number) {
+  return prisma.task.findUnique({ where: { id } });
+}
+
+export async function createTask(input: CreateTaskInput) {
+  return prisma.task.create({
+    data: {
+      title: input.title,
+      description: input.description ?? "",
+      status: input.status ?? "todo",
+      priority: input.priority ?? "medium",
+      assignee: input.assignee ?? "",
+    },
+  });
+}
+
+export async function updateTask(id: number, input: UpdateTaskInput) {
+  const existing = await prisma.task.findUnique({ where: { id } });
+  if (!existing) {
+    return null;
+  }
+  return prisma.task.update({
+    where: { id },
+    data: input,
+  });
+}
+
+export async function deleteTask(id: number) {
+  const existing = await prisma.task.findUnique({ where: { id } });
+  if (!existing) {
+    return false;
+  }
+  await prisma.task.delete({ where: { id } });
+  return true;
+}
